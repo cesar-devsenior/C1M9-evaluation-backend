@@ -1,0 +1,81 @@
+@startuml Sistema de Evaluaciones
+package service {
+
+  class TeacherService {
+    myExams()
+    examReport()
+    createExam()
+    gradeExams()
+  }
+
+  class StudentService {
+    myExams()
+    pendingExams()
+    attendExam(Exam)
+  }
+}
+
+package model {
+abstract class User {
+  - Long code
+  - String name
+  - String username
+  - String password
+}
+
+class Teacher extends User {
+}
+
+class Student extends User {
+}
+
+class Exam {
+  - String title
+  - String description
+  - Date initialDate
+  - Date finalDate
+}
+
+class Question {
+  - String title
+  - String description
+  - Double grade
+}
+
+enum QuestionType {
+  OPEN
+  MULTIPLE
+}
+
+class QuestionOption {
+  - String description
+  - Boolean isAnswer
+}
+
+class AttendExam {
+  - Date attendDate
+  - Boolean finished
+  + Double grade()
+  + Boolean isGraded()
+  + void finish()
+}
+
+class Answer {
+  - String openAnswer
+  - Double grade
+  - String teacherComment;
+  - Boolean isGraded;
+}
+
+Exam *-- Question
+QuestionType <-right- Question: type
+Question o-- QuestionOption
+Teacher "1" -- "0..*" Exam: publish
+Student "1" -- "0..*" AttendExam: attend
+AttendExam "0..*" -left- "1" Exam: "                "
+AttendExam *-- Answer
+Question "1" -right- Answer: "              "
+Answer -- "0..1" QuestionOption
+
+}
+@enduml
